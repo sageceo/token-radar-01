@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar</title>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<header class="top">
+  <div class="radar" aria-hidden="true"><span class="sweep"></span><i class="blip b1"></i><i class="blip b2"></i><i class="blip b3"></i></div>
+  <div class="title-block">
+    <h1>TOKEN LAUNCH RADAR</h1>
+    <p class="sub">Pre-token protocols ranked by probability-weighted implied launch value, derived only from the snapshot.</p>
+    <p class="formula">implied = TVL &times; category mcap/TVL &times; momentum &times; longevity &times; chain breadth &times; launch probability</p>
+  </div>
+  <div class="asof">
+    <span class="asof-label">SNAPSHOT</span>
+    <span class="asof-date" id="asof">—</span>
+    <span class="asof-floor" id="floor-note"></span>
+  </div>
+</header>
+
+<section class="stats" id="stats" aria-label="Snapshot statistics"></section>
+
+<section class="controls" aria-label="Board filters">
+  <label class="search">Search
+    <input id="q" type="search" placeholder="name, slug, category…" autocomplete="off">
+  </label>
+  <label>Status
+    <select id="status">
+      <option value="">All statuses</option>
+      <option value="pre-token">Pre-token</option>
+      <option value="token trading">Token trading</option>
+      <option value="wrapped-or-cex">Wrapped / CEX</option>
+    </select>
+  </label>
+  <label>Category
+    <select id="category"><option value="">All categories</option></select>
+  </label>
+  <label>Chain
+    <select id="chain"><option value="">All chains</option></select>
+  </label>
+  <label>Min TVL
+    <select id="mintvl">
+      <option value="0">Any</option>
+      <option value="10000000">$10M+</option>
+      <option value="50000000">$50M+ (floor)</option>
+      <option value="250000000">$250M+</option>
+      <option value="1000000000">$1B+</option>
+    </select>
+  </label>
+  <label class="toggle"><input id="watchonly" type="checkbox"> Watchlist only</label>
+  <span class="showing" id="showing"></span>
+</section>
+
+<main class="layout">
+  <div class="board-wrap">
+    <table class="board" id="board">
+      <thead>
+        <tr>
+          <th data-sort="rank" class="num sortable">#</th>
+          <th data-sort="name" class="sortable">Protocol</th>
+          <th>Category</th>
+          <th>Chains</th>
+          <th data-sort="tvl_usd" class="num sortable">TVL</th>
+          <th data-sort="change_7d" class="num sortable">7d</th>
+          <th data-sort="implied_value_usd" class="num sortable">Implied value</th>
+          <th data-sort="implied_per_tvl" class="num sortable">Impl/TVL</th>
+          <th data-sort="age_days" class="num sortable">Age</th>
+          <th>Confidence</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty" hidden>No protocols match these filters. Loosen the search or clear a filter.</p>
+  </div>
+
+  <aside class="detail" id="detail" hidden aria-label="Protocol detail">
+    <button class="close" id="detail-close" type="button" aria-label="Close detail">&times;</button>
+    <div id="detail-body"></div>
+  </aside>
+</main>
+
+<footer class="method">
+  <h2>Methodology</h2>
+  <div class="method-grid">
+    <div>
+      <h3>Category multiple</h3>
+      <p>Median market-cap/TVL of token-trading peers in the same category and snapshot. Peer ratios are winsorised to 0.005–5&times;, then the median is shrunk toward the global median when the peer sample is thin (prior weight: 4 peers) and clamped to 0.02–2.5&times;. One outlier peer cannot price a whole category.</p>
+    </div>
+    <div>
+      <h3>Adjustments</h3>
+      <p>Momentum is the 7-day TVL change through a tanh damper (&plusmn;25% in a week moves value ~27%, never more than 35%). Longevity rewards protocols that have held TVL for ~18 months without a token and decays after four tokenless years. Chain breadth adds 4% per doubling of chains, capped at +20%.</p>
+    </div>
+    <div>
+      <h3>Launch probability</h3>
+      <p>Watchlist protocols (pre-token, above the floor) carry full weight. Below-floor pre-token protocols scale with distance to the floor. Protocols whose token already trades, and custody or wrapped supply, keep only a fraction-of-a-percent residual, so they form a separated contrast tail instead of outranking real candidates on raw TVL.</p>
+    </div>
+    <div>
+      <h3>Caveats</h3>
+      <p>“Records no token” means the snapshot lists no token identifier — not that a launch is planned. No airdrop is promised or implied by any farm plan. TVL is not revenue, multiples are peer medians rather than forecasts, and this board is research tooling, not financial advice.</p>
+    </div>
+  </div>
+  <p class="foot-note" id="foot-note"></p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
